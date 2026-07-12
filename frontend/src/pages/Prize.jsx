@@ -40,8 +40,8 @@ export default function Prize() {
         <button className="party-btn secondary" onClick={() => navigate("/rules")}>
           ← Back
         </button>
-        <button className="party-btn" onClick={() => navigate("/dashboard/board")}>
-          Let's Play! →
+        <button className="party-btn" onClick={() => navigate("/toss")}>
+          Next: Toss Time →
         </button>
       </div>
     </div>

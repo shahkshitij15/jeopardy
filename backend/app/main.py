@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 
 from . import models, schemas
 from .database import Base, engine, get_db
-from .seed import seed_if_empty
+from .seed import DEFAULT_TEAM_COLORS, seed_if_empty
 
 Base.metadata.create_all(bind=engine)
 
@@ -253,7 +253,11 @@ def admin_reset_game(db: Session = Depends(get_db)):
     )
     db.query(models.Team).update({"bonus_points": 0})
 
-    first_team = db.query(models.Team).order_by(models.Team.id).first()
+    teams = db.query(models.Team).order_by(models.Team.id).all()
+    for team, color in zip(teams, DEFAULT_TEAM_COLORS):
+        team.color = color
+
+    first_team = teams[0] if teams else None
     state = db.query(models.GameState).first()
     if not state:
         state = models.GameState()

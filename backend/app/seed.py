@@ -5,6 +5,8 @@ from . import models
 TEAM_A_MEMBERS = ["Manthan", "Saranya", "Aarohi", "Sri", "Kshitij", "Tater"]
 TEAM_B_MEMBERS = ["Barfi", "Mudra", "Saket", "Anusha", "Shubham", "Akshay", "Rolly"]
 
+DEFAULT_TEAM_COLORS = ["#ff5da2", "#4dd0e1"]
+
 CATEGORIES = [
     "How well do you know Meghna",
     "How well do you know the house",
@@ -19,8 +21,8 @@ POINT_VALUES = [100, 200, 300, 400, 500]
 
 def seed_if_empty(db: Session) -> None:
     if db.query(models.Team).count() == 0:
-        team_a = models.Team(name="Team A", color="#ff5da2")
-        team_b = models.Team(name="Team B", color="#4dd0e1")
+        team_a = models.Team(name="Team A", color=DEFAULT_TEAM_COLORS[0])
+        team_b = models.Team(name="Team B", color=DEFAULT_TEAM_COLORS[1])
         db.add_all([team_a, team_b])
         db.flush()
 

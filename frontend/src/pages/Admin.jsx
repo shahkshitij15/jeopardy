@@ -78,7 +78,7 @@ export default function Admin() {
   }
 
   async function handleReset() {
-    if (!window.confirm("Reset the game? This unlocks all tiles and zeroes all scores/bonus points. Team rosters and question content are kept.")) {
+    if (!window.confirm("Reset the game? This unlocks all tiles, zeroes all scores/bonus points, and resets team colors to default. Team rosters and question content are kept.")) {
       return;
     }
     setResetting(true);
@@ -117,8 +117,8 @@ export default function Admin() {
       <div className="card" style={{ padding: "1.2rem 1.5rem", marginBottom: "2rem", border: "1px solid rgba(255,80,80,0.4)" }}>
         <h2 style={{ fontSize: "1.2rem", marginBottom: "0.6rem" }}>⚠️ Danger Zone</h2>
         <p style={{ opacity: 0.75, fontSize: "0.9rem", marginBottom: "0.8rem" }}>
-          Unlocks every tile and resets all scores/bonus points to zero. Team rosters, colors, and question content are
-          untouched.
+          Unlocks every tile, resets all scores/bonus points to zero, and puts team colors back to default. Team
+          rosters and question content are untouched.
         </p>
         <button className="party-btn secondary" style={{ padding: "0.5rem 1.2rem", fontSize: "1rem" }} onClick={handleReset}>
           {resetting ? "Resetting..." : "🔄 Reset Game"}

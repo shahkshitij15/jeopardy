@@ -1,3 +1,5 @@
+import { useState } from "react";
+
 const RULES = [
   {
     title: "🎉 It's Trivia Night!",
@@ -30,18 +32,43 @@ const RULES = [
 ];
 
 export default function RulesContent() {
+  const [openIndex, setOpenIndex] = useState(0);
+
   return (
-    <div style={{ display: "grid", gap: "0.6rem" }}>
-      {RULES.map((rule) => (
-        <div
-          key={rule.title}
-          className="card"
-          style={{ padding: "0.8rem 1.1rem", textAlign: "left" }}
-        >
-          <h3 style={{ fontSize: "1.05rem", marginBottom: "0.15rem" }}>{rule.title}</h3>
-          <p style={{ fontSize: "0.92rem", lineHeight: 1.4, opacity: 0.85 }}>{rule.body}</p>
-        </div>
-      ))}
+    <div style={{ display: "grid", gap: "0.5rem" }}>
+      {RULES.map((rule, i) => {
+        const isOpen = openIndex === i;
+        return (
+          <div
+            key={rule.title}
+            className="card"
+            style={{ padding: "0.7rem 1.1rem", textAlign: "left" }}
+          >
+            <button
+              onClick={() => setOpenIndex(isOpen ? -1 : i)}
+              style={{
+                width: "100%",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                background: "transparent",
+                border: "none",
+                color: "#fff",
+                padding: 0,
+                textAlign: "left",
+              }}
+            >
+              <h3 style={{ fontSize: "1.05rem" }}>{rule.title}</h3>
+              <span style={{ fontSize: "1.1rem", opacity: 0.7 }}>{isOpen ? "▲" : "▼"}</span>
+            </button>
+            {isOpen && (
+              <p style={{ fontSize: "0.92rem", lineHeight: 1.4, opacity: 0.85, marginTop: "0.5rem" }}>
+                {rule.body}
+              </p>
+            )}
+          </div>
+        );
+      })}
     </div>
   );
 }
