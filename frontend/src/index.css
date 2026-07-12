@@ -1,0 +1,101 @@
+:root {
+  --purple-deep: #2a0a4a;
+  --purple: #4b1585;
+  --pink: #ff2e93;
+  --pink-light: #ff8fc7;
+  --gold: #ffd23f;
+  --teal: #33e0c8;
+  --ink: #1a0e2e;
+  --card-bg: rgba(255, 255, 255, 0.08);
+  --card-border: rgba(255, 255, 255, 0.18);
+
+  font-family: "Nunito", system-ui, sans-serif;
+  color-scheme: dark;
+  color: #fff;
+  background: var(--ink);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  min-height: 100vh;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(255, 46, 147, 0.35), transparent 45%),
+    radial-gradient(circle at 85% 15%, rgba(51, 224, 200, 0.3), transparent 45%),
+    radial-gradient(circle at 50% 90%, rgba(255, 210, 63, 0.25), transparent 50%),
+    linear-gradient(160deg, var(--purple-deep), var(--ink) 70%);
+  background-attachment: fixed;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: "Baloo 2", "Nunito", system-ui, sans-serif;
+  margin: 0;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+}
+
+.party-btn {
+  font-family: "Baloo 2", sans-serif;
+  font-weight: 700;
+  font-size: 1.4rem;
+  padding: 0.9rem 2.2rem;
+  border-radius: 999px;
+  border: none;
+  color: #1a0e2e;
+  background: linear-gradient(135deg, var(--gold), var(--pink-light));
+  box-shadow: 0 8px 0 rgba(0, 0, 0, 0.25), 0 12px 24px rgba(0, 0, 0, 0.35);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.party-btn:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 11px 0 rgba(0, 0, 0, 0.25), 0 16px 28px rgba(0, 0, 0, 0.4);
+}
+
+.party-btn:active {
+  transform: translateY(2px);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, 0.25), 0 8px 16px rgba(0, 0, 0, 0.3);
+}
+
+.party-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.party-btn.secondary {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  box-shadow: none;
+}
+
+.card {
+  background: var(--card-bg);
+  border: 1px solid var(--card-border);
+  border-radius: 20px;
+  backdrop-filter: blur(6px);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.25);
+  border-radius: 10px;
+}
