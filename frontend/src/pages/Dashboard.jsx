@@ -23,7 +23,6 @@ export default function Dashboard() {
           display: "flex",
           flexDirection: "column",
           gap: "0.6rem",
-          background: "rgba(0,0,0,0.25)",
           borderRight: collapsed ? "none" : "1px solid rgba(255,255,255,0.12)",
           transition: "width 0.2s ease, padding 0.2s ease",
         }}
