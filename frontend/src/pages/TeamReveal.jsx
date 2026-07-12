@@ -4,15 +4,43 @@ import { api } from "../api";
 
 export default function TeamReveal() {
   const [teams, setTeams] = useState([]);
+  const [newMemberName, setNewMemberName] = useState({});
   const navigate = useNavigate();
 
+  async function load() {
+    setTeams(await api.getTeams());
+  }
+
   useEffect(() => {
-    api.getTeams().then(setTeams);
+    load();
   }, []);
 
   function renameTeam(teamId, name) {
     setTeams((prev) => prev.map((t) => (t.id === teamId ? { ...t, name } : t)));
     api.updateTeam(teamId, { name });
+  }
+
+  async function renameMember(memberId, name) {
+    setTeams((prev) =>
+      prev.map((t) => ({
+        ...t,
+        members: t.members.map((m) => (m.id === memberId ? { ...m, name } : m)),
+      }))
+    );
+    await api.updateMember(memberId, { name });
+  }
+
+  async function addMember(teamId) {
+    const name = (newMemberName[teamId] || "").trim();
+    if (!name) return;
+    await api.addMember(teamId, name);
+    setNewMemberName((prev) => ({ ...prev, [teamId]: "" }));
+    load();
+  }
+
+  async function removeMember(memberId) {
+    await api.deleteMember(memberId);
+    load();
   }
 
   return (
@@ -65,13 +93,53 @@ export default function TeamReveal() {
                 textAlign: "center",
               }}
             />
-            <ul style={{ listStyle: "none", padding: 0, margin: 0, display: "grid", gap: "0.6rem" }}>
+            <div style={{ display: "grid", gap: "0.6rem", marginBottom: "1rem" }}>
               {team.members.map((m) => (
-                <li key={m.id} style={{ fontSize: "1.4rem", fontWeight: 600 }}>
-                  {m.name}
-                </li>
+                <div key={m.id} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
+                  <input
+                    value={m.name}
+                    onChange={(e) => renameMember(m.id, e.target.value)}
+                    style={{
+                      flex: 1,
+                      fontSize: "1.1rem",
+                      padding: "0.5rem 0.7rem",
+                      borderRadius: "8px",
+                      border: "1px solid rgba(255,255,255,0.2)",
+                      background: "rgba(255,255,255,0.06)",
+                      color: "#fff",
+                    }}
+                  />
+                  <button
+                    onClick={() => removeMember(m.id)}
+                    className="party-btn secondary"
+                    style={{ padding: "0.4rem 0.8rem", fontSize: "1rem" }}
+                  >
+                    ✕
+                  </button>
+                </div>
               ))}
-            </ul>
+            </div>
+
+            <div style={{ display: "flex", gap: "0.5rem" }}>
+              <input
+                placeholder="Add member..."
+                value={newMemberName[team.id] || ""}
+                onChange={(e) => setNewMemberName((prev) => ({ ...prev, [team.id]: e.target.value }))}
+                onKeyDown={(e) => e.key === "Enter" && addMember(team.id)}
+                style={{
+                  flex: 1,
+                  fontSize: "1.1rem",
+                  padding: "0.5rem 0.7rem",
+                  borderRadius: "8px",
+                  border: "1px solid rgba(255,255,255,0.2)",
+                  background: "rgba(255,255,255,0.06)",
+                  color: "#fff",
+                }}
+              />
+              <button onClick={() => addMember(team.id)} className="party-btn secondary" style={{ padding: "0.5rem 1rem", fontSize: "1rem" }}>
+                + Add
+              </button>
+            </div>
           </div>
         ))}
       </div>
