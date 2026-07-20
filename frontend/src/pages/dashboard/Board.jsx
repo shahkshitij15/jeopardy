@@ -1,9 +1,67 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { api } from "../../api";
 import { burstConfetti } from "../../components/Confetti.js";
 
 const POINT_VALUES = [100, 200, 300, 400, 500];
 const USED_NEUTRAL = "#3a3a45";
+const QUESTION_SECONDS = 45;
+
+function QuestionTimer({ resetKey, totalSeconds }) {
+  const [seconds, setSeconds] = useState(totalSeconds);
+  const [running, setRunning] = useState(false);
+  const intervalRef = useRef(null);
+
+  useEffect(() => {
+    clearInterval(intervalRef.current);
+    setRunning(false);
+    setSeconds(totalSeconds);
+  }, [resetKey, totalSeconds]);
+
+  useEffect(() => {
+    if (!running) return undefined;
+    intervalRef.current = setInterval(() => {
+      setSeconds((s) => {
+        if (s <= 1) {
+          clearInterval(intervalRef.current);
+          setRunning(false);
+          return 0;
+        }
+        return s - 1;
+      });
+    }, 1000);
+    return () => clearInterval(intervalRef.current);
+  }, [running]);
+
+  function restart() {
+    setSeconds(totalSeconds);
+    setRunning(true);
+  }
+
+  return (
+    <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: "0.8rem", margin: "0.8rem 0" }}>
+      <span
+        style={{
+          fontFamily: "'Baloo 2', sans-serif",
+          fontWeight: 800,
+          fontSize: "2rem",
+          color: seconds <= 10 && seconds > 0 ? "#ff5da2" : "#fff",
+          minWidth: "3.5ch",
+        }}
+      >
+        ⏱️ {seconds}s
+      </span>
+      <button className="party-btn secondary" style={{ padding: "0.35rem 0.9rem", fontSize: "0.9rem" }} onClick={() => setRunning(true)} disabled={running || seconds === 0}>
+        ▶️ Start
+      </button>
+      <button className="party-btn secondary" style={{ padding: "0.35rem 0.9rem", fontSize: "0.9rem" }} onClick={() => setRunning(false)} disabled={!running}>
+        ⏸️ Stop
+      </button>
+      <button className="party-btn secondary" style={{ padding: "0.35rem 0.9rem", fontSize: "0.9rem" }} onClick={restart}>
+        🔄 Restart
+      </button>
+    </div>
+  );
+}
 
 export default function Board() {
   const [categories, setCategories] = useState([]);
@@ -11,7 +69,6 @@ export default function Board() {
   const [gameState, setGameState] = useState(null);
   const [activeQuestion, setActiveQuestion] = useState(null);
   const [showAnswer, setShowAnswer] = useState(false);
-  const [overridePoints, setOverridePoints] = useState(null);
 
   async function load() {
     const [board, teamsData, state] = await Promise.all([
@@ -31,7 +88,6 @@ export default function Board() {
   function openQuestion(category, question) {
     setActiveQuestion({ ...question, categoryName: category.name });
     setShowAnswer(question.status === "used");
-    setOverridePoints(question.points_awarded ?? question.points);
   }
 
   async function unlockQuestion() {
@@ -66,8 +122,7 @@ export default function Board() {
   }
 
   async function award(teamId) {
-    const points = activeQuestion.categoryName === "Categories" ? overridePoints : activeQuestion.points;
-    await api.answerQuestion(activeQuestion.id, { winning_team_id: teamId, points_awarded: points });
+    await api.answerQuestion(activeQuestion.id, { winning_team_id: teamId, points_awarded: activeQuestion.points });
     burstConfetti();
     toggleTurn();
     closeModal();
@@ -283,6 +338,8 @@ export default function Board() {
               {activeQuestion.categoryName} — {activeQuestion.points} pts
             </div>
 
+            <QuestionTimer resetKey={activeQuestion.id} totalSeconds={QUESTION_SECONDS} />
+
             {activeQuestion.status === "used" && (
               <div
                 className="card"
@@ -315,6 +372,17 @@ export default function Board() {
             {activeQuestion.media_type === "audio" && activeQuestion.media_url && (
               <audio controls src={activeQuestion.media_url} style={{ width: "100%", margin: "1rem 0" }} />
             )}
+            {activeQuestion.media_type === "youtube" && activeQuestion.media_url && (
+              <a
+                href={activeQuestion.media_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="party-btn secondary"
+                style={{ display: "inline-block", margin: "1rem 0", textDecoration: "none" }}
+              >
+                ▶️ Open song on YouTube
+              </a>
+            )}
             {activeQuestion.media_type === "image" && activeQuestion.media_url && (
               <img
                 src={activeQuestion.media_url}
@@ -337,27 +405,6 @@ export default function Board() {
                 </div>
               )}
             </div>
-
-            {activeQuestion.categoryName === "Categories" && (
-              <div style={{ margin: "1.2rem 0", display: "flex", alignItems: "center", justifyContent: "center", gap: "0.7rem" }}>
-                <label style={{ fontSize: "1.1rem", fontWeight: 700 }}>Points to award:</label>
-                <input
-                  type="number"
-                  value={overridePoints}
-                  onChange={(e) => setOverridePoints(Number(e.target.value))}
-                  style={{
-                    width: "100px",
-                    fontSize: "1.2rem",
-                    padding: "0.4rem",
-                    borderRadius: "8px",
-                    border: "1px solid rgba(255,255,255,0.3)",
-                    background: "rgba(255,255,255,0.08)",
-                    color: "#fff",
-                    textAlign: "center",
-                  }}
-                />
-              </div>
-            )}
 
             <div style={{ fontSize: "0.95rem", opacity: 0.7, marginTop: "1.5rem" }}>
               {activeQuestion.status === "used" ? "Change winner:" : "Award points to:"}

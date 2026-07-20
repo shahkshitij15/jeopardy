@@ -2,9 +2,6 @@ from sqlalchemy.orm import Session
 
 from . import models
 
-TEAM_A_MEMBERS = ["Manthan", "Saranya", "Aarohi", "Sri", "Kshitij", "Tater"]
-TEAM_B_MEMBERS = ["Barfi", "Mudra", "Saket", "Anusha", "Shubham", "Akshay", "Rolly"]
-
 DEFAULT_TEAM_COLORS = ["#ff5da2", "#4dd0e1"]
 
 CATEGORIES = [
@@ -13,7 +10,6 @@ CATEGORIES = [
     "Guess the Song",
     "Tripping",
     "Dumb Dumb",
-    "Categories",
 ]
 
 POINT_VALUES = [100, 200, 300, 400, 500]
@@ -25,11 +21,6 @@ def seed_if_empty(db: Session) -> None:
         team_b = models.Team(name="Team B", color=DEFAULT_TEAM_COLORS[1])
         db.add_all([team_a, team_b])
         db.flush()
-
-        for name in TEAM_A_MEMBERS:
-            db.add(models.Member(name=name, team_id=team_a.id))
-        for name in TEAM_B_MEMBERS:
-            db.add(models.Member(name=name, team_id=team_b.id))
 
         db.add(models.GameState(current_turn_team_id=team_a.id))
 

@@ -6,6 +6,7 @@ export default function Admin() {
   const [savingId, setSavingId] = useState(null);
   const [importMsg, setImportMsg] = useState(null);
   const [resetting, setResetting] = useState(false);
+  const [resettingTeams, setResettingTeams] = useState(false);
   const importInputRef = useRef(null);
 
   async function load() {
@@ -87,6 +88,15 @@ export default function Admin() {
     await load();
   }
 
+  async function handleResetTeams() {
+    if (!window.confirm("Reset teams? This removes every member from both teams so you can re-add players from scratch. Team names, colors, and question content are kept.")) {
+      return;
+    }
+    setResettingTeams(true);
+    await api.resetTeams();
+    setResettingTeams(false);
+  }
+
   return (
     <div style={{ maxWidth: "1000px" }}>
       <h1 style={{ fontSize: "2rem", marginBottom: "0.3rem" }}>Admin: Question Manager</h1>
@@ -123,6 +133,14 @@ export default function Admin() {
         <button className="party-btn secondary" style={{ padding: "0.5rem 1.2rem", fontSize: "1rem" }} onClick={handleReset}>
           {resetting ? "Resetting..." : "🔄 Reset Game"}
         </button>
+
+        <p style={{ opacity: 0.75, fontSize: "0.9rem", margin: "1rem 0 0.8rem" }}>
+          Removes every member from both teams so you can re-add players from scratch. Team names, colors, and
+          question content are untouched.
+        </p>
+        <button className="party-btn secondary" style={{ padding: "0.5rem 1.2rem", fontSize: "1rem" }} onClick={handleResetTeams}>
+          {resettingTeams ? "Resetting..." : "🧑‍🤝‍🧑 Reset Teams"}
+        </button>
       </div>
 
       {categories.map((category) => (
@@ -155,26 +173,52 @@ export default function Admin() {
 
                   {(category.name === "Guess the Song" || category.name === "Tripping") && (
                     <div style={{ marginTop: "0.6rem" }}>
+                      {category.name === "Guess the Song" && (
+                        <div style={{ display: "flex", gap: "1.2rem", marginBottom: "0.4rem", fontSize: "0.9rem" }}>
+                          <label style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                            <input
+                              type="radio"
+                              checked={q.media_type !== "youtube"}
+                              onChange={() => updateLocal(q.id, "media_type", "audio")}
+                            />
+                            Audio file / URL
+                          </label>
+                          <label style={{ display: "flex", alignItems: "center", gap: "0.35rem" }}>
+                            <input
+                              type="radio"
+                              checked={q.media_type === "youtube"}
+                              onChange={() => updateLocal(q.id, "media_type", "youtube")}
+                            />
+                            YouTube URL
+                          </label>
+                        </div>
+                      )}
                       <label style={{ display: "block", fontSize: "0.85rem", opacity: 0.7 }}>
-                        {category.name === "Guess the Song" ? "Audio file / URL" : "Image file / URL"}
+                        {category.name === "Tripping"
+                          ? "Image file / URL"
+                          : q.media_type === "youtube"
+                          ? "YouTube URL"
+                          : "Audio file / URL"}
                       </label>
                       <div style={{ display: "flex", gap: "0.6rem", alignItems: "center", flexWrap: "wrap" }}>
                         <input
                           value={q.media_url || ""}
                           onChange={(e) => updateLocal(q.id, "media_url", e.target.value)}
-                          placeholder="https://... or upload below"
+                          placeholder={q.media_type === "youtube" ? "https://www.youtube.com/watch?v=..." : "https://... or upload below"}
                           style={{ ...fieldStyle, flex: 1, marginTop: 0 }}
                         />
-                        <input
-                          type="file"
-                          accept={category.name === "Guess the Song" ? "audio/*" : "image/*"}
-                          onChange={(e) => e.target.files[0] && handleUpload(q, e.target.files[0])}
-                        />
+                        {q.media_type !== "youtube" && (
+                          <input
+                            type="file"
+                            accept={category.name === "Guess the Song" ? "audio/*" : "image/*"}
+                            onChange={(e) => e.target.files[0] && handleUpload(q, e.target.files[0])}
+                          />
+                        )}
                       </div>
                       {q.media_url && category.name === "Tripping" && (
                         <img src={q.media_url} alt="" style={{ maxHeight: "120px", marginTop: "0.6rem", borderRadius: "8px" }} />
                       )}
-                      {q.media_url && category.name === "Guess the Song" && (
+                      {q.media_url && category.name === "Guess the Song" && q.media_type !== "youtube" && (
                         <audio controls src={q.media_url} style={{ marginTop: "0.6rem", width: "100%" }} />
                       )}
                     </div>

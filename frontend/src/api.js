@@ -40,4 +40,5 @@ export const api = {
     return request("/admin/questions/import", { method: "POST", body: form });
   },
   resetGame: () => request("/admin/reset", { method: "POST" }),
+  resetTeams: () => request("/admin/reset-teams", { method: "POST" }),
 };

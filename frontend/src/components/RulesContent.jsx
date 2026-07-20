@@ -25,10 +25,6 @@ const RULES = [
     title: "🤫 Dumb Dumb",
     body: "Classic charades — no talking, just act it out.",
   },
-  {
-    title: "📋 Categories",
-    body: "Name as many as you can. Other team can challenge; host judges it live.",
-  },
 ];
 
 export default function RulesContent() {

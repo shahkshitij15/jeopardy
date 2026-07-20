@@ -246,6 +246,13 @@ async def admin_import_questions(file: UploadFile, db: Session = Depends(get_db)
     return schemas.QuestionImportResult(matched=matched, unmatched=unmatched)
 
 
+@app.post("/api/admin/reset-teams")
+def admin_reset_teams(db: Session = Depends(get_db)):
+    db.query(models.Member).delete()
+    db.commit()
+    return {"ok": True}
+
+
 @app.post("/api/admin/reset")
 def admin_reset_game(db: Session = Depends(get_db)):
     db.query(models.Question).update(
